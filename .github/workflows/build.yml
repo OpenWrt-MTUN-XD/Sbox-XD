@@ -26,7 +26,7 @@ env:
   # 上游会定期删除旧 release，导致固定 tag 404（v5.0.13 前修过一次，2026-11 又失效）；
   # 升级时四个 URL 与 .sha256sum 都要先本地 curl 验证存在、摘要一致再改。
   GEOIP_DB_VER: 20261112
-  GEOSITE_DB_VER: 20261118141523
+  GEOSITE_DB_VER: 20261210040053
   GEOIP_DAT_VER: 202611192204
   GEOSITE_DAT_VER: 20261118141523
 
