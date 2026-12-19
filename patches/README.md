@@ -5,7 +5,7 @@
 
 ## sing-box-0001-platform-log-disable-colors.patch
 
-- 目标：`SagerNet/sing-box`，版本由 `build.yml` 的 `SING_BOX_VERSION` 钉住（当前 v1.14.9）
+- 目标：`SagerNet/sing-box`，版本由 `build.yml` 的 `SING_BOX_VERSION` 钉住（当前 v1.14.10）
 - 内容：平台日志（journald / 系统日志）用的 formatter 关掉 ANSI 颜色。
   上游 `log/observable.go` 里那句
 
@@ -47,7 +47,7 @@
   打不上就按新上下文重做补丁；CI 里 `git apply` 失败会**当场**失败，不会静默用未打补丁的
   内核发版；打完还会 grep 自检那一行确实落在 `log/observable.go` 里。
 
-  版本历史：v1.14.9 / v1.14.8 上游对 `log/observable.go` 无改动，补丁上下文不变，直接干净应用；
+  版本历史：v1.14.10 / v1.14.9 / v1.14.8 上游对 `log/observable.go` 无改动，补丁上下文不变，直接干净应用；
   v1.14.6 的补丁需按上游新上下文重做（上游把 `DisableColors` 的自动设置整段注释掉了，
   `PlatformWriter` 接口也不再有该方法，所以仍然需要在 formatter 里硬置 true）；
   v1.14.5 新增的 DNS server 校验曾让「测试配置引用 dns-direct」全部报错，修见 5.0.26。
