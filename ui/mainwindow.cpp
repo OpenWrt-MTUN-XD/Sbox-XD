@@ -201,7 +201,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->tableWidget_conn->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     ui->tableWidget_conn->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     ui->tableWidget_conn->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
-    ui->proxyListTable->verticalHeader()->setDefaultSectionSize(24);
+    // 序号列（垂直表头）：收窄、加行高、数字居中，避免被裁成一个小点
+    ui->proxyListTable->verticalHeader()->setDefaultSectionSize(34);
+    ui->proxyListTable->verticalHeader()->setFixedWidth(44);
+    ui->proxyListTable->verticalHeader()->setDefaultAlignment(Qt::AlignCenter);
 
     // search box
     ui->search->setVisible(false);

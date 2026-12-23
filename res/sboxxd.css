@@ -211,6 +211,28 @@ QHeaderView::section:last {
     border-right: none;
 }
 
+/* 序号列（垂直表头）：窄列 + 小号数字，不再被上下内边距裁切 */
+QHeaderView {
+    background: transparent;
+    border: none;
+}
+
+QHeaderView::section:vertical {
+    background: #f2f7fe;
+    color: #64789a;
+    border: none;
+    border-right: 1px solid #dbe7f9;
+    border-bottom: 1px solid #e6eefc;
+    padding: 0 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+QHeaderView::section:vertical:selected {
+    background: #e4eeff;
+    color: #1c5fc0;
+}
+
 QTableCornerButton::section {
     background: #e9f1fe;
     border: none;
