@@ -17,52 +17,18 @@ QWidget#centralwidget {
     background: #e9f1fe;
 }
 
-/* ---------------- 左侧导航 ---------------- */
-
-QWidget#sidebar {
-    background: #e8f0fe;
-    border: 1px solid #dae7fb;
-    border-radius: 16px;
-}
-
-QWidget#sidebar QToolButton {
-    min-height: 38px;
-    border: none;
-    border-radius: 12px;
-    background: transparent;
-    color: #33475f;
-    font-size: 13px;
-    padding-left: 12px;
-    text-align: left;
-}
-
-QWidget#sidebar QToolButton:hover {
-    background: rgba(47, 111, 228, 0.10);
-}
-
-QWidget#sidebar QToolButton:pressed {
-    background: rgba(47, 111, 228, 0.18);
-}
-
-QToolButton#nav_overview {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #4a86f0, stop:1 #2a6ce4);
-    color: #ffffff;
-    font-weight: 600;
-}
-
-QToolButton#nav_overview:hover {
-    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #538cf3, stop:1 #2f74ea);
-}
-
 /* ---------------- 顶部工具按钮 ---------------- */
 
 QToolButton#toolButton_program,
 QToolButton#toolButton_preferences,
 QToolButton#toolButton_server,
+QToolButton#toolButton_config,
+QToolButton#toolButton_service,
+QToolButton#toolButton_settings,
 QToolButton#toolButton_ads,
 QToolButton#toolButton_document,
 QToolButton#toolButton_update {
-    min-width: 92px;
+    min-width: 76px;
     min-height: 72px;
     max-height: 88px;
     border: 1px solid #e6eefc;
@@ -76,6 +42,9 @@ QToolButton#toolButton_update {
 QToolButton#toolButton_program:hover,
 QToolButton#toolButton_preferences:hover,
 QToolButton#toolButton_server:hover,
+QToolButton#toolButton_config:hover,
+QToolButton#toolButton_service:hover,
+QToolButton#toolButton_settings:hover,
 QToolButton#toolButton_ads:hover,
 QToolButton#toolButton_document:hover,
 QToolButton#toolButton_update:hover {
@@ -86,10 +55,24 @@ QToolButton#toolButton_update:hover {
 QToolButton#toolButton_program:pressed,
 QToolButton#toolButton_preferences:pressed,
 QToolButton#toolButton_server:pressed,
+QToolButton#toolButton_config:pressed,
+QToolButton#toolButton_service:pressed,
+QToolButton#toolButton_settings:pressed,
 QToolButton#toolButton_ads:pressed,
 QToolButton#toolButton_document:pressed,
 QToolButton#toolButton_update:pressed {
     background: #eef5ff;
+}
+
+QToolButton#toolButton_program:disabled,
+QToolButton#toolButton_preferences:disabled,
+QToolButton#toolButton_server:disabled,
+QToolButton#toolButton_config:disabled,
+QToolButton#toolButton_service:disabled,
+QToolButton#toolButton_settings:disabled {
+    color: #9fb0c6;
+    background: #f4f8fe;
+    border-color: #eef4fc;
 }
 
 /* 右侧测试胶囊 */
@@ -488,3 +471,173 @@ QToolTip {
     padding: 6px 10px;
     font-size: 12px;
 }
+
+/* ==========================================================================
+   弹窗与其余界面细化：消息框 / 输入框 / 文件选择 / 单选 / 滑块 / 进度条
+   ========================================================================== */
+
+QMessageBox {
+    background: #eef5ff;
+}
+
+QMessageBox QLabel#qt_msgbox_label {
+    color: #1e2f45;
+    font-size: 14px;
+    min-width: 240px;
+    background: transparent;
+}
+
+QMessageBox QLabel#qt_msgbox_informativelabel {
+    color: #5b7290;
+    font-size: 12px;
+    background: transparent;
+}
+
+QMessageBox QPushButton {
+    min-width: 88px;
+    min-height: 34px;
+}
+
+QInputDialog,
+QFileDialog {
+    background: #eef5ff;
+}
+
+QInputDialog QLabel,
+QFileDialog QLabel {
+    color: #22375a;
+    background: transparent;
+}
+
+QFileDialog QToolButton,
+QDialog QToolButton {
+    border: none;
+    border-radius: 8px;
+    padding: 4px;
+    background: transparent;
+    color: #22375a;
+}
+
+QFileDialog QToolButton:hover,
+QDialog QToolButton:hover {
+    background: rgba(47, 111, 228, 0.10);
+}
+
+QFileDialog QToolButton:pressed,
+QDialog QToolButton:pressed {
+    background: rgba(47, 111, 228, 0.18);
+}
+
+QRadioButton {
+    color: #2b3f58;
+    font-size: 13px;
+    spacing: 8px;
+    background: transparent;
+}
+
+QRadioButton::indicator {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #b8cbe8;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+QRadioButton::indicator:hover {
+    border-color: #2f6fe4;
+}
+
+QRadioButton::indicator:checked {
+    border: 5px solid #2f6fe4;
+    background: #ffffff;
+}
+
+QSlider::groove:horizontal {
+    height: 6px;
+    background: #dbe7f9;
+    border-radius: 3px;
+}
+
+QSlider::sub-page:horizontal {
+    background: #2f6fe4;
+    border-radius: 3px;
+}
+
+QSlider::handle:horizontal {
+    width: 14px;
+    height: 14px;
+    margin: -5px 0;
+    border-radius: 7px;
+    background: #ffffff;
+    border: 2px solid #2f6fe4;
+}
+
+QSlider::groove:vertical {
+    width: 6px;
+    background: #dbe7f9;
+    border-radius: 3px;
+}
+
+QSlider::add-page:vertical {
+    background: #2f6fe4;
+    border-radius: 3px;
+}
+
+QSlider::handle:vertical {
+    width: 14px;
+    height: 14px;
+    margin: 0 -5px;
+    border-radius: 7px;
+    background: #ffffff;
+    border: 2px solid #2f6fe4;
+}
+
+QProgressBar {
+    border: 1px solid #e2ecfb;
+    border-radius: 8px;
+    background: #f4f8fe;
+    height: 14px;
+    text-align: center;
+    color: #22375a;
+    font-size: 11px;
+}
+
+QProgressBar::chunk {
+    border-radius: 7px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #538cf3, stop:1 #2f6fe4);
+}
+
+QComboBox QAbstractItemView::item {
+    min-height: 26px;
+    padding-left: 6px;
+    border-radius: 6px;
+}
+
+QTableWidget::item,
+QTreeWidget::item {
+    padding: 4px 8px;
+}
+
+QTreeView::branch {
+    background: transparent;
+}
+
+QGroupBox QGroupBox {
+    background: #f6faff;
+    border-color: #e8f0fb;
+}
+
+QStatusBar {
+    background: #f0f6fe;
+    color: #28384c;
+    font-size: 12px;
+}
+
+QLabel:disabled {
+    color: #9fb0c6;
+}
+
+QDialogButtonBox {
+    background: transparent;
+}
+
