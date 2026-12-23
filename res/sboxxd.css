@@ -122,6 +122,12 @@ QCheckBox::indicator:checked {
     background: #2f6fe4;
 }
 
+/* 顶部右侧勾选列：与按钮卡片同高、文字垂直居中 */
+QMainWindow QCheckBox {
+    min-height: 34px;
+    padding: 0 2px;
+}
+
 QLineEdit#search {
     min-width: 150px;
     min-height: 32px;

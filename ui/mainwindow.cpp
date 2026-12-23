@@ -102,6 +102,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(ui->toolButton_preferences, &QToolButton::clicked, this, [=] { ui->menu_stop->trigger(); });
     connect(ui->toolButton_server, &QToolButton::clicked, this, [=] { ui->actionRestart_Proxy->trigger(); });
 
+    // 顶部右侧勾选列：与左侧按钮卡片上下居中对齐（不再顶到行首/行尾）
+    ui->verticalLayout_4->setContentsMargins(10, 0, 10, 0);
+    ui->verticalLayout_4->setSpacing(12);
+    ui->verticalLayout_4->setAlignment(Qt::AlignVCenter);
+
     // 配置 / 服务 / 设置 走顶部弹层菜单（与主界面同一套入口，不再保留左侧导航）
     ui->toolButton_config->setMenu(ui->menu_preferences);
     ui->toolButton_service->setMenu(ui->menu_server);
