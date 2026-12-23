@@ -325,3 +325,166 @@ QScrollBar::sub-page:horizontal {
     background: transparent;
     width: 0;
 }
+
+/* ==========================================================================
+   对话框 / 设置页 —— 与主界面同一套语言：浅蓝底 + 白色圆角分组 + 圆角控件
+   ========================================================================== */
+
+QDialog {
+    background: #eef5ff;
+}
+
+QDialog QLabel {
+    color: #22375a;
+    font-size: 13px;
+    background: transparent;
+}
+
+QGroupBox {
+    background: #fafbff;
+    border: 1px solid #e2ecfb;
+    border-radius: 14px;
+    margin-top: 16px;
+    padding: 12px 12px 12px 12px;
+    font-size: 13px;
+    color: #1c5fc0;
+}
+
+QGroupBox::title {
+    subcontrol-origin: margin;
+    subcontrol-position: top left;
+    left: 14px;
+    padding: 0 6px;
+    color: #17509f;
+    font-weight: 600;
+    background: transparent;
+}
+
+QPushButton {
+    min-height: 32px;
+    padding: 0 16px;
+    border: 1px solid #dbe7f9;
+    border-radius: 12px;
+    background: #f7fbff;
+    color: #22375a;
+    font-size: 13px;
+}
+
+QPushButton:hover {
+    background: #ffffff;
+    border-color: #2f6fe4;
+}
+
+QPushButton:pressed {
+    background: #eaf2ff;
+}
+
+QPushButton:default {
+    border: none;
+    color: #ffffff;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #4a86f0, stop:1 #2a6ce4);
+}
+
+QPushButton:disabled {
+    color: #9fb0c6;
+    background: #f1f6fd;
+    border-color: #e8f0fb;
+}
+
+QDialogButtonBox QPushButton {
+    min-width: 84px;
+}
+
+QLineEdit,
+QComboBox,
+QSpinBox,
+QDoubleSpinBox,
+QPlainTextEdit,
+QTextEdit,
+QKeySequenceEdit {
+    background: #ffffff;
+    border: 1px solid #dbe7f9;
+    border-radius: 10px;
+    padding: 5px 10px;
+    color: #22375a;
+    font-size: 13px;
+    selection-background-color: #dbe9ff;
+    selection-color: #12233a;
+}
+
+QLineEdit:focus,
+QComboBox:focus,
+QSpinBox:focus,
+QDoubleSpinBox:focus,
+QPlainTextEdit:focus,
+QTextEdit:focus {
+    border-color: #2f6fe4;
+}
+
+QComboBox::drop-down {
+    border: none;
+    width: 22px;
+}
+
+QComboBox QAbstractItemView {
+    background: #ffffff;
+    border: 1px solid #e2ecfb;
+    border-radius: 10px;
+    padding: 4px;
+    selection-background-color: #eaf2ff;
+    selection-color: #1c5fc0;
+    outline: none;
+}
+
+QSpinBox::up-button,
+QSpinBox::down-button,
+QDoubleSpinBox::up-button,
+QDoubleSpinBox::down-button {
+    width: 16px;
+    border: none;
+    background: transparent;
+}
+
+QListWidget,
+QTreeWidget,
+QTableWidget,
+QTreeView,
+QListView {
+    background: #ffffff;
+    border: 1px solid #e2ecfb;
+    border-radius: 12px;
+    color: #1b2836;
+    font-size: 13px;
+    outline: none;
+}
+
+QListWidget::item,
+QTreeWidget::item {
+    padding: 6px 8px;
+    border-radius: 8px;
+}
+
+QListWidget::item:selected,
+QTreeWidget::item:selected,
+QTreeView::item:selected {
+    background: #eaf2ff;
+    color: #1c5fc0;
+}
+
+QScrollArea {
+    background: transparent;
+    border: none;
+}
+
+QScrollArea > QWidget > QWidget {
+    background: transparent;
+}
+
+QToolTip {
+    background: #22375a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+}

@@ -102,13 +102,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connect(ui->toolButton_preferences, &QToolButton::clicked, this, [=] { ui->menu_stop->trigger(); });
     connect(ui->toolButton_server, &QToolButton::clicked, this, [=] { ui->actionRestart_Proxy->trigger(); });
 
-    // 左侧导航
+    // 左侧导航（推广 / 文档 / 更新 只保留顶部工具栏一处入口）
     ui->nav_config->setMenu(ui->menu_preferences);
     ui->nav_service->setMenu(ui->menu_server);
     ui->nav_settings->setMenu(ui->menu_program);
-    connect(ui->nav_ads, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://github.com/OpenWrt-MTUN-XD/Sbox-XD")); });
-    connect(ui->nav_document, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://github.com/OpenWrt-MTUN-XD/Sbox-XD")); });
-    connect(ui->nav_update, &QToolButton::clicked, this, [=] { runOnNewThread([=] { CheckUpdate(); }); });
     connect(ui->toolButton_document, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://github.com/OpenWrt-MTUN-XD/Sbox-XD")); });
     connect(ui->toolButton_ads, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://github.com/OpenWrt-MTUN-XD/Sbox-XD")); });
     connect(ui->toolButton_update, &QToolButton::clicked, this, [=] { runOnNewThread([=] { CheckUpdate(); }); });
