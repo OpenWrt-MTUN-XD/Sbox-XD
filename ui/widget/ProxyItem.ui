@@ -76,7 +76,7 @@
         </sizepolicy>
        </property>
        <property name="styleSheet">
-        <string notr="true">color: rgb(102, 102, 102);</string>
+        <string notr="true">color: #6b80a0;</string>
        </property>
        <property name="text">
         <string notr="true">地址</string>
@@ -112,7 +112,7 @@
         </sizepolicy>
        </property>
        <property name="styleSheet">
-        <string notr="true">color: rgb(251, 114, 153);</string>
+        <string notr="true">color: #2f6fe4;</string>
        </property>
        <property name="text">
         <string notr="true">类型</string>

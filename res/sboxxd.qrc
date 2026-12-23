@@ -5,6 +5,14 @@
         <file alias="icon/b-stop.svg">icon/stop.svg</file>
         <file alias="icon/b-refresh.svg">icon/refresh.svg</file>
         <file alias="icon/b-settings.svg">icon/settings.svg</file>
+        <file alias="icon/chevron-down.svg">icon/chevron-down.svg</file>
+        <file alias="icon/chevron-up.svg">icon/chevron-up.svg</file>
+        <file alias="icon/b-play.svg">icon/play.svg</file>
+        <file alias="icon/b-megaphone.svg">icon/megaphone.svg</file>
+        <file alias="icon/b-book.svg">icon/book.svg</file>
+        <file alias="icon/b-update.svg">icon/update.svg</file>
+        <file alias="icon/b-sliders.svg">icon/sliders.svg</file>
+        <file alias="icon/b-server.svg">icon/server.svg</file>
         <file alias="icon/b-preferences.svg">icon/preferences.svg</file>
         <file alias="icon/b-network-server.svg">icon/network-server.svg</file>
         <file alias="icon/b-dialog-question.svg">icon/dialog-question.svg</file>
