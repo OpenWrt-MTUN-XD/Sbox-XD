@@ -41,6 +41,7 @@
 #include <QTextBlock>
 #include <QScrollBar>
 #include <QScreen>
+#include <QGuiApplication>
 #include <QDesktopServices>
 #include <QInputDialog>
 #include <QThread>
@@ -82,12 +83,35 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     //
     RegisterHotkey(false);
     //
-    auto last_size = SboxXD::dataStore->mw_size.split("x");
-    if (last_size.length() == 2) {
-        auto w = last_size[0].toInt();
-        auto h = last_size[1].toInt();
-        if (w > 0 && h > 0) {
-            resize(w, h);
+    // 初始窗口尺寸：默认 1200x780，但永不超出当前屏幕可用区域（小屏 / 高缩放友好），并居中显示。
+    {
+        constexpr int kDefaultWidth = 860;
+        constexpr int kDefaultHeight = 780;
+        int w = kDefaultWidth;
+        int h = kDefaultHeight;
+        // 恢复上次退出时的尺寸；换到更小的屏幕时仍会被下面的可用区域裁剪
+        auto last_size = SboxXD::dataStore->mw_size.split("x");
+        if (last_size.length() == 2) {
+            const int rw = last_size[0].toInt();
+            const int rh = last_size[1].toInt();
+            if (rw >= minimumWidth() && rh >= minimumHeight()) {
+                w = rw;
+                h = rh;
+            }
+        }
+        QRect avail;
+        if (auto *scr = QGuiApplication::primaryScreen()) {
+            avail = scr->availableGeometry();
+        }
+        if (avail.isValid()) {
+            w = qMin(w, int(avail.width() * 0.92));
+            h = qMin(h, int(avail.height() * 0.90));
+        }
+        w = qMax(w, minimumWidth());
+        h = qMax(h, minimumHeight());
+        resize(w, h);
+        if (avail.isValid()) {
+            move(avail.x() + (avail.width() - w) / 2, avail.y() + (avail.height() - h) / 2);
         }
     }
 

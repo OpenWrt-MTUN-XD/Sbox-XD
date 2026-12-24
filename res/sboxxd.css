@@ -28,15 +28,15 @@ QToolButton#toolButton_settings,
 QToolButton#toolButton_ads,
 QToolButton#toolButton_document,
 QToolButton#toolButton_update {
-    min-width: 62px;
-    min-height: 76px;
-    max-height: 92px;
+    min-width: 44px;
+    min-height: 60px;
+    max-height: 70px;
     border: 1px solid #e2ecfb;
-    border-radius: 18px;
+    border-radius: 14px;
     background: #ffffff;
     color: #24395a;
-    font-size: 13px;
-    padding: 5px 2px 4px 2px;
+    font-size: 12px;
+    padding: 3px 1px 3px 1px;
 }
 
 QToolButton#toolButton_program:hover,
@@ -96,11 +96,11 @@ QToolButton#toolButton_update::menu-indicator {
 QToolButton#toolButton_ping,
 QToolButton#toolButton_tcping,
 QToolButton#toolButton_url_test {
-    min-width: 70px;
-    min-height: 38px;
-    max-height: 40px;
+    min-width: 62px;
+    min-height: 30px;
+    max-height: 32px;
     border: 1px solid #e2ecfb;
-    border-radius: 19px;
+    border-radius: 15px;
     background: #ffffff;
     color: #2b4363;
     font-size: 13px;
@@ -151,10 +151,12 @@ QCheckBox::indicator:disabled {
     background: #f4f8fe;
 }
 
-/* 顶部右侧勾选列：与按钮卡片同高、文字垂直居中 */
+/* 顶部右侧勾选列：与按钮卡片同高、文字垂直居中；撑住最小宽度避免窄窗口下文字被压成省略号 */
 QMainWindow QCheckBox {
-    min-height: 34px;
+    min-width: 92px;
+    min-height: 30px;
     padding: 0 2px;
+    font-size: 12px;
 }
 
 QLineEdit#search {
