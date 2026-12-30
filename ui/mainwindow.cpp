@@ -232,10 +232,19 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->tableWidget_conn->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     ui->tableWidget_conn->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     ui->tableWidget_conn->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+    ui->tableWidget_conn->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     // 序号列（垂直表头）：收窄、加行高、数字居中，避免被裁成一个小点
     ui->proxyListTable->verticalHeader()->setDefaultSectionSize(34);
-    ui->proxyListTable->verticalHeader()->setFixedWidth(44);
+    ui->proxyListTable->verticalHeader()->setFixedWidth(40);
     ui->proxyListTable->verticalHeader()->setDefaultAlignment(Qt::AlignCenter);
+    // 表头与单元格统一左对齐（数据默认左对齐），表头文字不漂在宽列中间
+    ui->proxyListTable->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    for (int i = 0; i < ui->proxyListTable->columnCount(); ++i) {
+        if (auto *hi = ui->proxyListTable->horizontalHeaderItem(i)) {
+            hi->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        }
+    }
+    ui->proxyListTable->horizontalHeader()->setMinimumSectionSize(76);
 
     // search box
     ui->search->setVisible(false);
