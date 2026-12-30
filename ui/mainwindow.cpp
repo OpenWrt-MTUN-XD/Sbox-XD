@@ -135,8 +135,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->toolButton_config->setMenu(ui->menu_preferences);
     ui->toolButton_service->setMenu(ui->menu_server);
     ui->toolButton_settings->setMenu(ui->menu_program);
-    connect(ui->toolButton_document, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://github.com/OpenWrt-MTUN-XD/Sbox-XD")); });
-    connect(ui->toolButton_ads, &QToolButton::clicked, this, [=] { QDesktopServices::openUrl(QUrl("https://github.com/OpenWrt-MTUN-XD/Sbox-XD")); });
     connect(ui->toolButton_update, &QToolButton::clicked, this, [=] { runOnNewThread([=] { CheckUpdate(); }); });
     connect(ui->toolButton_url_test, &QToolButton::clicked, this, [=] { speedtest_current_group(1, true); });
     connect(ui->toolButton_tcping, &QToolButton::clicked, this, [=] { speedtest_current_group(0, true); });

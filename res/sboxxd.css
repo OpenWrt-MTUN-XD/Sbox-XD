@@ -25,8 +25,6 @@ QToolButton#toolButton_server,
 QToolButton#toolButton_config,
 QToolButton#toolButton_service,
 QToolButton#toolButton_settings,
-QToolButton#toolButton_ads,
-QToolButton#toolButton_document,
 QToolButton#toolButton_update {
     min-width: 44px;
     min-height: 60px;
@@ -45,8 +43,6 @@ QToolButton#toolButton_server:hover,
 QToolButton#toolButton_config:hover,
 QToolButton#toolButton_service:hover,
 QToolButton#toolButton_settings:hover,
-QToolButton#toolButton_ads:hover,
-QToolButton#toolButton_document:hover,
 QToolButton#toolButton_update:hover {
     background: #f8fbff;
     border-color: #bcd5f7;
@@ -59,8 +55,6 @@ QToolButton#toolButton_server:pressed,
 QToolButton#toolButton_config:pressed,
 QToolButton#toolButton_service:pressed,
 QToolButton#toolButton_settings:pressed,
-QToolButton#toolButton_ads:pressed,
-QToolButton#toolButton_document:pressed,
 QToolButton#toolButton_update:pressed {
     background: #eaf2ff;
     border-color: #bcd5f7;
@@ -83,8 +77,6 @@ QToolButton#toolButton_server::menu-indicator,
 QToolButton#toolButton_config::menu-indicator,
 QToolButton#toolButton_service::menu-indicator,
 QToolButton#toolButton_settings::menu-indicator,
-QToolButton#toolButton_ads::menu-indicator,
-QToolButton#toolButton_document::menu-indicator,
 QToolButton#toolButton_update::menu-indicator {
     width: 0;
     height: 0;
