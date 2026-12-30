@@ -87,7 +87,7 @@ CI 按固定 tag + 仓库内源码构建（可复现）；对 sing-box 的改动
 
 ## 讨论群组
 
-加入 Telegram 群组交流反馈: [Sbox-XD 讨论群](https://t.me/+Kdxyw8yLTz85ODg5)
+加入 Telegram 群组交流反馈: [Sbox-XD 讨论群](https://t.me/mtunxd)
 
 ## License
 
