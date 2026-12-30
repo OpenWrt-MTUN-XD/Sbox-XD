@@ -41,6 +41,7 @@
 #include <QTextBlock>
 #include <QScrollBar>
 #include <QScreen>
+#include <QSizePolicy>
 #include <QGuiApplication>
 #include <QDesktopServices>
 #include <QInputDialog>
@@ -78,6 +79,14 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         SboxXD::profileManager->SaveManager();
     });
     ui->label_running->installEventFilter(this);
+    // 底部状态胶囊：代理/直连、监听地址单行完整显示不被挤压；左侧状态标签负责伸缩
+    ui->label_running->setWordWrap(false);
+    ui->label_running->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    ui->label_running->setMinimumWidth(110);
+    ui->label_inbound->setWordWrap(false);
+    ui->label_inbound->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+    ui->label_speed->setWordWrap(false);
+    ui->label_speed->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
     ui->label_inbound->installEventFilter(this);
     ui->splitter->installEventFilter(this);
     //
@@ -849,7 +858,8 @@ void MainWindow::sbx_set_spmode_vpn(bool enable, bool save) {
 void MainWindow::refresh_status(const QString &traffic_update) {
     auto refresh_speed_label = [=] {
         if (traffic_update_cache == "") {
-            ui->label_speed->setText(QObject::tr("Proxy: %1\nDirect: %2").arg("", ""));
+            const QString zeroSpeed = ReadableSize(0) + QChar(0x2191) + " " + ReadableSize(0) + QChar(0x2193);
+            ui->label_speed->setText(QObject::tr("Proxy: %1 | Direct: %2").arg(zeroSpeed, zeroSpeed));
         } else {
             ui->label_speed->setText(traffic_update_cache);
         }
