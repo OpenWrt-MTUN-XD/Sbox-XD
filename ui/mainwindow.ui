@@ -62,12 +62,18 @@
        <number>8</number>
       </property>
       <item>
-       <widget class="QToolButton" name="toolButton_program">
+       <widget class="QToolButton" name="toolButton_settings">
         <property name="text">
-         <string>启动</string>
+         <string>设置</string>
+        </property>
+        <property name="toolTip">
+         <string>偏好设置</string>
+        </property>
+        <property name="statusTip">
+         <string>偏好设置</string>
         </property>
         <property name="icon">
-         <iconset theme="b-play">
+         <iconset theme="b-settings">
           <normaloff>.</normaloff>.</iconset>
         </property>
         <property name="iconSize">
@@ -76,105 +82,8 @@
           <height>28</height>
          </size>
         </property>
-        <property name="toolButtonStyle">
-         <enum>Qt::ToolButtonTextUnderIcon</enum>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QToolButton" name="toolButton_preferences">
-        <property name="text">
-         <string>停止</string>
-        </property>
-        <property name="icon">
-         <iconset theme="b-stop">
-          <normaloff>.</normaloff>.</iconset>
-        </property>
-        <property name="iconSize">
-         <size>
-          <width>28</width>
-          <height>28</height>
-         </size>
-        </property>
-        <property name="toolButtonStyle">
-         <enum>Qt::ToolButtonTextUnderIcon</enum>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QToolButton" name="toolButton_server">
-        <property name="text">
-         <string>重载</string>
-        </property>
-        <property name="icon">
-         <iconset theme="b-refresh">
-          <normaloff>.</normaloff>.</iconset>
-        </property>
-        <property name="iconSize">
-         <size>
-          <width>28</width>
-          <height>28</height>
-         </size>
-        </property>
-        <property name="toolButtonStyle">
-         <enum>Qt::ToolButtonTextUnderIcon</enum>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QToolButton" name="toolButton_ads">
-        <property name="text">
-         <string>推广</string>
-        </property>
-        <property name="icon">
-         <iconset theme="b-megaphone">
-          <normaloff>.</normaloff>.</iconset>
-        </property>
-        <property name="iconSize">
-         <size>
-          <width>28</width>
-          <height>28</height>
-         </size>
-        </property>
-        <property name="toolButtonStyle">
-         <enum>Qt::ToolButtonTextUnderIcon</enum>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QToolButton" name="toolButton_document">
-        <property name="text">
-         <string>文档</string>
-        </property>
-        <property name="icon">
-         <iconset theme="b-book">
-          <normaloff>.</normaloff>.</iconset>
-        </property>
-        <property name="iconSize">
-         <size>
-          <width>28</width>
-          <height>28</height>
-         </size>
-        </property>
-        <property name="toolButtonStyle">
-         <enum>Qt::ToolButtonTextUnderIcon</enum>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QToolButton" name="toolButton_update">
-        <property name="text">
-         <string>更新</string>
-        </property>
-        <property name="icon">
-         <iconset theme="b-update">
-          <normaloff>.</normaloff>.</iconset>
-        </property>
-        <property name="iconSize">
-         <size>
-          <width>28</width>
-          <height>28</height>
-         </size>
+        <property name="popupMode">
+         <enum>QToolButton::InstantPopup</enum>
         </property>
         <property name="toolButtonStyle">
          <enum>Qt::ToolButtonTextUnderIcon</enum>
@@ -185,6 +94,12 @@
        <widget class="QToolButton" name="toolButton_config">
         <property name="text">
          <string>配置</string>
+        </property>
+        <property name="toolTip">
+         <string>业务配置</string>
+        </property>
+        <property name="statusTip">
+         <string>业务配置</string>
         </property>
         <property name="icon">
          <iconset theme="b-sliders">
@@ -209,6 +124,12 @@
         <property name="text">
          <string>服务</string>
         </property>
+        <property name="toolTip">
+         <string>服务管理</string>
+        </property>
+        <property name="statusTip">
+         <string>服务管理</string>
+        </property>
         <property name="icon">
          <iconset theme="b-server">
           <normaloff>.</normaloff>.</iconset>
@@ -228,12 +149,18 @@
        </widget>
       </item>
       <item>
-       <widget class="QToolButton" name="toolButton_settings">
+       <widget class="QToolButton" name="toolButton_program">
         <property name="text">
-         <string>设置</string>
+         <string>启动</string>
+        </property>
+        <property name="toolTip">
+         <string>启动服务</string>
+        </property>
+        <property name="statusTip">
+         <string>启动服务</string>
         </property>
         <property name="icon">
-         <iconset theme="b-settings">
+         <iconset theme="b-play">
           <normaloff>.</normaloff>.</iconset>
         </property>
         <property name="iconSize">
@@ -242,8 +169,135 @@
           <height>28</height>
          </size>
         </property>
-        <property name="popupMode">
-         <enum>QToolButton::InstantPopup</enum>
+        <property name="toolButtonStyle">
+         <enum>Qt::ToolButtonTextUnderIcon</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="toolButton_server">
+        <property name="text">
+         <string>重载</string>
+        </property>
+        <property name="toolTip">
+         <string>重载服务</string>
+        </property>
+        <property name="statusTip">
+         <string>重载服务</string>
+        </property>
+        <property name="icon">
+         <iconset theme="b-refresh">
+          <normaloff>.</normaloff>.</iconset>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>28</width>
+          <height>28</height>
+         </size>
+        </property>
+        <property name="toolButtonStyle">
+         <enum>Qt::ToolButtonTextUnderIcon</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="toolButton_preferences">
+        <property name="text">
+         <string>停止</string>
+        </property>
+        <property name="toolTip">
+         <string>停止服务</string>
+        </property>
+        <property name="statusTip">
+         <string>停止服务</string>
+        </property>
+        <property name="icon">
+         <iconset theme="b-stop">
+          <normaloff>.</normaloff>.</iconset>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>28</width>
+          <height>28</height>
+         </size>
+        </property>
+        <property name="toolButtonStyle">
+         <enum>Qt::ToolButtonTextUnderIcon</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="toolButton_update">
+        <property name="text">
+         <string>更新</string>
+        </property>
+        <property name="toolTip">
+         <string>版本维护</string>
+        </property>
+        <property name="statusTip">
+         <string>版本维护</string>
+        </property>
+        <property name="icon">
+         <iconset theme="b-update">
+          <normaloff>.</normaloff>.</iconset>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>28</width>
+          <height>28</height>
+         </size>
+        </property>
+        <property name="toolButtonStyle">
+         <enum>Qt::ToolButtonTextUnderIcon</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="toolButton_document">
+        <property name="text">
+         <string>文档</string>
+        </property>
+        <property name="toolTip">
+         <string>使用说明</string>
+        </property>
+        <property name="statusTip">
+         <string>使用说明</string>
+        </property>
+        <property name="icon">
+         <iconset theme="b-book">
+          <normaloff>.</normaloff>.</iconset>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>28</width>
+          <height>28</height>
+         </size>
+        </property>
+        <property name="toolButtonStyle">
+         <enum>Qt::ToolButtonTextUnderIcon</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="toolButton_ads">
+        <property name="text">
+         <string>推广</string>
+        </property>
+        <property name="toolTip">
+         <string>项目推广</string>
+        </property>
+        <property name="statusTip">
+         <string>项目推广</string>
+        </property>
+        <property name="icon">
+         <iconset theme="b-megaphone">
+          <normaloff>.</normaloff>.</iconset>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>28</width>
+          <height>28</height>
+         </size>
         </property>
         <property name="toolButtonStyle">
          <enum>Qt::ToolButtonTextUnderIcon</enum>
