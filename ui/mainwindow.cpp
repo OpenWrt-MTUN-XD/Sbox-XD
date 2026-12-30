@@ -20,6 +20,10 @@
 #include "3rdparty/fix_old_qt.h"
 #include "3rdparty/qrcodegen.hpp"
 #include "3rdparty/VT100Parser.hpp"
+#include <QTextCharFormat>
+#include <QTextBlockFormat>
+#include <QColor>
+#include <QRegularExpression>
 #include "3rdparty/qv2ray/v2/components/proxy/QvProxyConfigurator.hpp"
 
 #ifndef SBX_NO_ZXING
@@ -79,8 +83,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
         SboxXD::profileManager->SaveManager();
     });
     ui->label_running->installEventFilter(this);
-    // 底部状态胶囊：代理/直连、监听地址单行完整显示不被挤压；左侧状态标签负责伸缩
+    // 底部状态胶囊：左侧监听地址、中间运行状态（文字居中）、右侧代理/直连，均不被挤压
     ui->label_running->setWordWrap(false);
+    ui->label_running->setAlignment(Qt::AlignCenter);
     ui->label_running->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     ui->label_running->setMinimumWidth(110);
     ui->label_inbound->setWordWrap(false);
@@ -157,7 +162,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->masterLogBrowser->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     {
         auto font = ui->masterLogBrowser->font();
-        font.setPointSize(9);
+        font.setPointSize(11);
         ui->masterLogBrowser->setFont(font);
         qvLogDocument->setDefaultFont(font);
     }
@@ -1558,12 +1563,72 @@ void MainWindow::keyPressEvent(QKeyEvent *event) {
 
 // Log
 
-inline void FastAppendTextDocument(const QString &message, QTextDocument *doc) {
+namespace {
+
+QTextCharFormat logCharFormat(const QString &colorHex) {
+    QTextCharFormat fmt;
+    fmt.setForeground(QColor(colorHex));
+    return fmt;
+}
+
+// 按日志类型/级别分配颜色（白底高可读：错误红、警告琥珀、成功绿、动作蓝、调试灰蓝）
+QColor logTypeColor(const QString &body) {
+    const QString u = body.toUpper();
+    if (u.contains("FATAL") || u.contains("PANIC") || u.contains("ERROR") || u.contains("FAILED") ||
+        body.contains(QStringLiteral("错误")) || body.contains(QStringLiteral("失败"))) {
+        return QColor("#d92d20");
+    }
+    if (u.contains("WARN") || body.contains(QStringLiteral("警告"))) {
+        return QColor("#b54708");
+    }
+    if (body.contains(QStringLiteral("测试成功")) || body.contains(QStringLiteral("启动成功")) ||
+        body.contains(QStringLiteral("已启动")) || u.contains("SUCCEEDED")) {
+        return QColor("#12815a");
+    }
+    if (u.contains("DEBUG")) {
+        return QColor("#5b6d85");
+    }
+    if (u.contains("TRACE")) {
+        return QColor("#8a94a6");
+    }
+    if (body.startsWith(">>>>>>>>")) {
+        return QColor("#1c6ef2");
+    }
+    if (body.startsWith("<<<<<<<<")) {
+        return QColor("#475467");
+    }
+    return QColor("#344054");
+}
+
+} // namespace
+
+inline void FastAppendTextDocument(const QStringList &lines, QTextDocument *doc) {
     QTextCursor cursor(doc);
     cursor.movePosition(QTextCursor::End);
+
+    QTextBlockFormat blockFmt;
+    blockFmt.setLineHeight(130, QTextBlockFormat::ProportionalHeight);
+
+    static const QRegularExpression tsRe(QStringLiteral(
+        "^(\\+\\d{4}\\s+)?(\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}[ T])?\\d{1,2}:\\d{2}:\\d{2}(\\.\\d+)?\\s+"));
+    const QTextCharFormat tsFmt = logCharFormat(QStringLiteral("#8a9bb4"));
+
     cursor.beginEditBlock();
-    cursor.insertBlock();
-    cursor.insertText(message);
+    for (int i = 0; i < lines.size(); ++i) {
+        if (i == 0 && doc->blockCount() == 1 && doc->firstBlock().text().isEmpty()) {
+            cursor.setBlockFormat(blockFmt);
+        } else {
+            cursor.insertBlock(blockFmt);
+        }
+        const QString &line = lines[i];
+        auto m = tsRe.match(line);
+        QString body = line;
+        if (m.hasMatch() && m.capturedLength() > 0 && m.capturedLength() < line.size()) {
+            cursor.insertText(line.left(m.capturedLength()), tsFmt);
+            body = line.mid(m.capturedLength());
+        }
+        cursor.insertText(body, logCharFormat(logTypeColor(body).name()));
+    }
     cursor.endEditBlock();
 }
 
@@ -1591,7 +1656,7 @@ void MainWindow::show_log_impl(const QString &log) {
     }
     if (newLines.isEmpty()) return;
 
-    FastAppendTextDocument(newLines.join("\n"), qvLogDocument);
+    FastAppendTextDocument(newLines, qvLogDocument);
     // qvLogDocument->setPlainText(qvLogDocument->toPlainText() + log);
     // From https://gist.github.com/jemyzhang/7130092
     auto block = qvLogDocument->begin();
