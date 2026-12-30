@@ -17,6 +17,13 @@
 #include <QLabel>
 #include <QVBoxLayout>
 #include <QDialogButtonBox>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QTextBrowser>
+#include <QIcon>
+#include <QPixmap>
+#include <QUrl>
+#include <QCursor>
 #include <QProcess>
 #include <QRegularExpression>
 #include <functional>
@@ -593,6 +600,110 @@ void MainWindow::sbx_stop(bool crash, bool sem) {
     });
 }
 
+namespace {
+
+// 去掉行内 Markdown 标记（加粗、反引号、链接、标题符号），避免用户直接看到 ** 或 `
+QString cleanUpdateInline(QString text) {
+    text.replace(QRegularExpression(QStringLiteral("\\[([^\\]]+)\\]\\([^\\)]+\\)")), QStringLiteral("\\1"));
+    text.remove(QRegularExpression(QStringLiteral("<[^>]+>")));
+    text.remove(QStringLiteral("**"));
+    text.remove(QStringLiteral("__"));
+    text.remove(QChar('`'));
+    text.remove(QStringLiteral("~~"));
+    text.replace(QRegularExpression(QStringLiteral("^\\s{0,3}#{1,6}\\s*")), QString());
+    text.replace(QRegularExpression(QStringLiteral("^\\s*(?:[-*+•]|\\d+[\\.、])\\s+")), QString());
+    return text.simplified();
+}
+
+// 安装包文件名、迁移、验签等属于手动安装详情，不在常规更新摘要中展示
+bool isUpdateDetailOnlyLine(const QString &plain, const QString &raw) {
+    const QString l = plain.toLower();
+    static const QStringList keys = {
+        QStringLiteral(".zip"), QStringLiteral(".tar.gz"), QStringLiteral(".appimage"),
+        QStringLiteral("minisig"), QStringLiteral("localappdata"), QStringLiteral("nekoboxpro"),
+        QStringLiteral("-appdata"), QStringLiteral("sha256")
+    };
+    for (const auto &k : keys) {
+        if (l.contains(k)) return true;
+    }
+    static const QStringList cjkKeys = {
+        QStringLiteral("数据目录"), QStringLiteral("便携"), QStringLiteral("迁移"),
+        QStringLiteral("验签"), QStringLiteral("签名"), QStringLiteral("解压"),
+        QStringLiteral("安装包"), QStringLiteral("手动安装"), QStringLiteral("下载包"),
+        QStringLiteral("数据继承"), QStringLiteral("重新导入")
+    };
+    for (const auto &k : cjkKeys) {
+        if (plain.contains(k)) return true;
+    }
+    const QString r = raw.toLower();
+    return r.contains("<details") || r.contains("</details") || r.contains("<summary");
+}
+
+void parseUpdateNotesForDialog(const QString &rawNote, QStringList &summaryItems, QString &detailMarkdown) {
+    const QStringList lines = rawNote.split(QRegularExpression(QStringLiteral("\\r?\\n")));
+    const bool hasSummarySection = rawNote.contains(QStringLiteral("本次更新")) ||
+                                   rawNote.contains(QStringLiteral("What's Changed"), Qt::CaseInsensitive);
+    QStringList sectionBullets;
+    QStringList looseBullets;
+    QStringList looseText;
+    QStringList detailLines;
+    bool inDetails = false;
+    bool inSummarySection = false;
+
+    for (const QString &rawLine : lines) {
+        const QString t = rawLine.trimmed();
+        if (t.startsWith("<!--")) continue;
+        if (t.startsWith("<details")) { inDetails = true; continue; }
+        if (t.contains("</details>")) { inDetails = false; continue; }
+        if (t.startsWith("<summary")) continue;
+        if (inDetails) {
+            detailLines << rawLine;
+            continue;
+        }
+        if (t.isEmpty()) continue;
+
+        if (t.startsWith("#")) {
+            inSummarySection = t.contains(QStringLiteral("本次更新")) ||
+                               t.contains(QStringLiteral("更新内容")) ||
+                               t.contains(QStringLiteral("What's Changed"), Qt::CaseInsensitive);
+            continue;
+        }
+
+        const QString plain = cleanUpdateInline(t);
+        if (plain.isEmpty()) continue;
+        if (plain.startsWith("http://") || plain.startsWith("https://")) continue;
+        if (t.contains("http://") || t.contains("https://")) {
+            // 正文里的链接由底部「查看完整更新日志」承载，不混进更新条目
+            continue;
+        }
+        if (plain.contains(QStringLiteral("已发布")) && plain.contains(QStringLiteral("Released"))) continue;
+        if (plain.startsWith(QStringLiteral("更新日志")) || plain.startsWith(QStringLiteral("Changelog"))) continue;
+
+        if (isUpdateDetailOnlyLine(plain, t)) {
+            detailLines << rawLine;
+            continue;
+        }
+
+        const bool bulletish = t.startsWith("- ") || t.startsWith("* ") || t.startsWith("• ") ||
+                               QRegularExpression(QStringLiteral("^\\d+[\\.、]\\s")).match(t).hasMatch();
+        if (hasSummarySection) {
+            if (inSummarySection) sectionBullets << plain;
+        } else {
+            if (bulletish) looseBullets << plain;
+            else if (!plain.contains(QStringLiteral("·"))) looseText << plain;
+        }
+    }
+
+    summaryItems = sectionBullets.isEmpty() ? (looseBullets.isEmpty() ? looseText : looseBullets) : sectionBullets;
+    if (summaryItems.size() > 5) summaryItems = summaryItems.mid(0, 5);
+    if (summaryItems.isEmpty()) {
+        summaryItems << QObject::tr("本次版本包含维护更新与改进，详情见完整更新日志");
+    }
+    detailMarkdown = detailLines.join("\n").trimmed();
+}
+
+} // namespace
+
 void MainWindow::CheckUpdate() {
     // on new thread...
 #ifndef SBX_NO_GRPC
@@ -631,20 +742,166 @@ void MainWindow::CheckUpdate() {
     }
 
     runOnUiThread([=] {
+        // 常规更新走内置自动下载；appdata 等场景为手动安装，才展示安装/迁移详情
         auto allow_updater = !SboxXD::dataStore->flag_use_appdata;
-        auto note_pre_release = response.is_pre_release() ? " (Pre-release)" : "";
-        QMessageBox box(QMessageBox::Question, QObject::tr("Update") + note_pre_release,
-                        QObject::tr("Update found: %1\nRelease note:\n%2").arg(response.assets_name().c_str(), response.release_note().c_str()));
-        //
-        QAbstractButton *btn1 = nullptr;
-        if (allow_updater) {
-            btn1 = box.addButton(QObject::tr("Update"), QMessageBox::AcceptRole);
+        const QString relUrl = QString::fromUtf8(response.release_url().c_str());
+        QString latestTag = relUrl.section('/', -1).trimmed();
+        if (!QRegularExpression(QStringLiteral("^v?\\d")).match(latestTag).hasMatch()) {
+            const QString noteRaw = QString::fromUtf8(response.release_note().c_str());
+            auto m = QRegularExpression(QStringLiteral("v?\\d+\\.\\d+\\.\\d+")).match(noteRaw);
+            latestTag = m.hasMatch() ? m.captured(0) : QStringLiteral("v?");
         }
-        QAbstractButton *btn2 = box.addButton(QObject::tr("Open in browser"), QMessageBox::AcceptRole);
-        box.addButton(QObject::tr("Close"), QMessageBox::RejectRole);
-        box.exec();
-        //
-        if (btn1 == box.clickedButton() && allow_updater) {
+        if (!latestTag.startsWith('v')) latestTag.prepend('v');
+        const QString currentVer = QStringLiteral("v%1").arg(QString(SBX_VERSION));
+
+        QStringList summaryItems;
+        QString detailMarkdown;
+        parseUpdateNotesForDialog(QString::fromUtf8(response.release_note().c_str()), summaryItems, detailMarkdown);
+        if (!allow_updater) {
+            if (detailMarkdown.isEmpty()) {
+                detailMarkdown = QStringLiteral("- %1\n- %2")
+                    .arg(QString::fromUtf8(response.assets_name().c_str()),
+                         tr("签名验证：发布包附 .minisig 签名，校验后解压使用；跨版本迁移请先备份数据目录。"));
+            }
+        }
+
+        auto dlg = new QDialog(this);
+        dlg->setObjectName("updateDialog");
+        dlg->setWindowTitle(QObject::tr("发现新版本"));
+        dlg->setModal(true);
+        dlg->setFixedWidth(500);
+
+        auto layout = new QVBoxLayout(dlg);
+        layout->setContentsMargins(26, 24, 26, 22);
+        layout->setSpacing(16);
+
+        // 顶部：包图标 + 标题/版本 + 「可更新」标签
+        auto headerLayout = new QHBoxLayout();
+        headerLayout->setContentsMargins(0, 0, 0, 0);
+        headerLayout->setSpacing(14);
+
+        auto iconBadge = new QLabel(dlg);
+        iconBadge->setObjectName("lblUpdateIconBadge");
+        iconBadge->setFixedSize(50, 50);
+        iconBadge->setAlignment(Qt::AlignCenter);
+        iconBadge->setPixmap(QIcon(":/icon/update-package.svg").pixmap(26, 26));
+        headerLayout->addWidget(iconBadge, 0, Qt::AlignVCenter);
+
+        auto titleCol = new QVBoxLayout();
+        titleCol->setContentsMargins(0, 0, 0, 0);
+        titleCol->setSpacing(4);
+        auto titleLabel = new QLabel(response.is_pre_release() ? tr("发现新版本 (Pre-release)") : tr("发现新版本"), dlg);
+        titleLabel->setObjectName("lblUpdateTitle");
+        auto subLabel = new QLabel(QStringLiteral("Sbox-XD %1").arg(latestTag), dlg);
+        subLabel->setObjectName("lblUpdateSubTitle");
+        titleCol->addWidget(titleLabel);
+        titleCol->addWidget(subLabel);
+        headerLayout->addLayout(titleCol, 1);
+
+        auto badge = new QLabel(tr("可更新"), dlg);
+        badge->setObjectName("lblUpdateBadge");
+        badge->setAlignment(Qt::AlignCenter);
+        headerLayout->addWidget(badge, 0, Qt::AlignVCenter);
+        layout->addLayout(headerLayout);
+
+        auto divider = new QFrame(dlg);
+        divider->setObjectName("lineUpdateDivider");
+        divider->setFrameShape(QFrame::HLine);
+        divider->setFixedHeight(1);
+        layout->addWidget(divider);
+
+        // 本次更新摘要（3~5 条，纯文本不带 Markdown 符号）
+        auto sectionTitle = new QLabel(tr("本次更新"), dlg);
+        sectionTitle->setObjectName("lblUpdateSectionTitle");
+        layout->addWidget(sectionTitle);
+
+        auto bulletsCol = new QVBoxLayout();
+        bulletsCol->setContentsMargins(2, 0, 2, 0);
+        bulletsCol->setSpacing(8);
+        for (const QString &item : summaryItems) {
+            auto row = new QHBoxLayout();
+            row->setContentsMargins(0, 0, 0, 0);
+            row->setSpacing(8);
+            auto dot = new QLabel(QStringLiteral("•"), dlg);
+            dot->setObjectName("lblUpdateBullet");
+            dot->setAlignment(Qt::AlignTop | Qt::AlignLeft);
+            dot->setFixedWidth(10);
+            auto text = new QLabel(item, dlg);
+            text->setObjectName("lblUpdateItem");
+            text->setTextFormat(Qt::PlainText);
+            text->setWordWrap(true);
+            text->setTextInteractionFlags(Qt::TextSelectableByMouse);
+            row->addWidget(dot, 0, Qt::AlignTop);
+            row->addWidget(text, 1);
+            bulletsCol->addLayout(row);
+        }
+        layout->addLayout(bulletsCol);
+
+        // 当前版本 → 最新版本
+        auto verCol = new QVBoxLayout();
+        verCol->setContentsMargins(2, 4, 2, 0);
+        verCol->setSpacing(4);
+        auto verCaption = new QLabel(tr("当前版本 → 最新版本"), dlg);
+        verCaption->setObjectName("lblVerCaption");
+        auto verValue = new QLabel(QStringLiteral("%1  →  %2").arg(currentVer, latestTag), dlg);
+        verValue->setObjectName("lblVerValue");
+        verCol->addWidget(verCaption);
+        verCol->addWidget(verValue);
+        layout->addLayout(verCol);
+
+        // 仅手动安装 / 跨版本迁移时展示详情
+        if (!allow_updater) {
+            auto manualTitle = new QLabel(tr("手动安装 / 迁移与验签说明"), dlg);
+            manualTitle->setObjectName("lblManualTitle");
+            layout->addWidget(manualTitle);
+            auto manualBrowser = new QTextBrowser(dlg);
+            manualBrowser->setObjectName("manualDetailBrowser");
+            manualBrowser->setOpenExternalLinks(false);
+            manualBrowser->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            manualBrowser->setMinimumHeight(100);
+            manualBrowser->setMaximumHeight(180);
+            manualBrowser->setMarkdown(detailMarkdown);
+            layout->addWidget(manualBrowser);
+        }
+
+        // 底部：左侧文字链接，右侧次按钮 + 唯一蓝色主按钮
+        auto bottomLayout = new QHBoxLayout();
+        bottomLayout->setContentsMargins(0, 4, 0, 0);
+        bottomLayout->setSpacing(10);
+
+        auto fullLogBtn = new QPushButton(tr("查看完整更新日志 ↗"), dlg);
+        fullLogBtn->setObjectName("btnUpdateFullLog");
+        fullLogBtn->setCursor(Qt::PointingHandCursor);
+        fullLogBtn->setFlat(true);
+        connect(fullLogBtn, &QPushButton::clicked, dlg, [=]() {
+            QDesktopServices::openUrl(QUrl(relUrl));
+        });
+        bottomLayout->addWidget(fullLogBtn, 0, Qt::AlignVCenter);
+
+        bottomLayout->addStretch(1);
+
+        auto laterBtn = new QPushButton(tr("稍后再说"), dlg);
+        laterBtn->setObjectName("btnUpdateLater");
+        laterBtn->setCursor(Qt::PointingHandCursor);
+        connect(laterBtn, &QPushButton::clicked, dlg, &QDialog::reject);
+        bottomLayout->addWidget(laterBtn);
+
+        auto primaryBtn = new QPushButton(allow_updater ? tr("立即更新") : tr("前往下载"), dlg);
+        primaryBtn->setObjectName("btnUpdatePrimary");
+        primaryBtn->setCursor(Qt::PointingHandCursor);
+        primaryBtn->setDefault(true);
+        bool doDownload = false;
+        connect(primaryBtn, &QPushButton::clicked, dlg, [&]() {
+            doDownload = true;
+            dlg->accept();
+        });
+        bottomLayout->addWidget(primaryBtn);
+
+        layout->addLayout(bottomLayout);
+
+        dlg->exec();
+
+        if (doDownload && allow_updater) {
             // Download Update
             runOnNewThread([=] {
                 bool ok2;
@@ -664,9 +921,10 @@ void MainWindow::CheckUpdate() {
                     }
                 });
             });
-        } else if (btn2 == box.clickedButton()) {
-            QDesktopServices::openUrl(QUrl(response.release_url().c_str()));
+        } else if (doDownload && !allow_updater) {
+            QDesktopServices::openUrl(QUrl(relUrl));
         }
+        dlg->deleteLater();
     });
 #endif
 }

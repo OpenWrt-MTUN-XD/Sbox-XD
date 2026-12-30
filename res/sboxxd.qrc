@@ -11,6 +11,7 @@
         <file alias="icon/b-megaphone.svg">icon/megaphone.svg</file>
         <file alias="icon/b-book.svg">icon/book.svg</file>
         <file alias="icon/b-update.svg">icon/update.svg</file>
+        <file alias="icon/update-package.svg">icon/update-package.svg</file>
         <file alias="icon/b-sliders.svg">icon/sliders.svg</file>
         <file alias="icon/b-server.svg">icon/server.svg</file>
         <file alias="icon/b-preferences.svg">icon/preferences.svg</file>
