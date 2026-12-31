@@ -33,7 +33,7 @@ def parse_bullets(release_body):
             text = s[2:].replace("**", "").replace("`", "").strip()
             if text and text not in items:
                 items.append(text)
-    return items[:5] or ["常规维护与稳定性改进"]
+    return sorted(items[:5], key=len) or ["常规维护与稳定性改进"]
 
 
 def build_message(tag, release_body, release_url):

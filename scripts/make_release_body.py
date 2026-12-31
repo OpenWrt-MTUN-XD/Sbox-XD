@@ -80,7 +80,7 @@ def main():
         items = extract_items(cmp_data.get("commits", []))
 
     # 常规展示只保留 3~5 条（不足 3 条按实际条数展示，最多 5 条）
-    summary = items[:5]
+    summary = sorted(items[:5], key=len)
     bullets_md = "\n".join(f"- {it}" for it in summary) if summary else "- 常规维护与稳定性改进"
 
     body = (
