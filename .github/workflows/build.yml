@@ -558,7 +558,7 @@ jobs:
           body_path: release_body.md
 
   notify-telegram:
-    # 严格等 Windows + Linux 两个平台都发布完成后，核验 Release 已公开且资产齐全，最后才发群通知
+    # 严格等 Windows + Linux 两个平台都发布完成且 Release 资产齐全后，发送与桌面更新弹窗一致的群通知
     name: Notify Telegram Group
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
@@ -566,56 +566,13 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: Verify GitHub Release is complete
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Send release notification to Telegram
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PY'
-          import json, os, time, urllib.request
-          tag = os.environ["GITHUB_REF"].split("/")[-1]
-          url = f"https://api.github.com/repos/OpenWrt-MTUN-XD/Sbox-XD/releases/tags/{tag}"
-          hdr = {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "User-Agent": "sboxxd-notify"}
-          for _ in range(12):
-              try:
-                  with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=30) as r:
-                      rel = json.loads(r.read().decode("utf-8"))
-                  names = [a["name"] for a in rel.get("assets", []) if a.get("state") == "uploaded"]
-                  if not rel.get("draft") and len(names) >= 6:
-                      print(f"release ready: {tag}, uploaded assets={len(names)}")
-                      break
-                  print(f"waiting release assets: draft={rel.get('draft')}, uploaded={len(names)}")
-              except Exception as e:
-                  print(f"release check retry: {e}")
-              time.sleep(10)
-          else:
-              raise SystemExit("release is not complete after waiting; abort Telegram notification")
-          PY
-
-      - name: Send release notification to Telegram
-        shell: bash
-        env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TG_VERSION: ${{ env.SBOX_VERSION }}
-          TG_CORE: ${{ env.SING_BOX_VERSION }}
-        run: |
-          TAG="${GITHUB_REF#refs/tags/}"
-          REL_URL="https://github.com/OpenWrt-MTUN-XD/Sbox-XD/releases/tag/${TAG}"
-          MSG_FILE="$(mktemp)"
-          {
-            printf '<b>Sbox-XD v%s \xe5\xb7\xb2\xe5\x8f\x91\xe5\xb8\x83</b>\n\n' "$TG_VERSION"
-            printf 'sing-box %s\n' "$TG_CORE"
-            printf 'Windows / Linux\n\n%s' "$REL_URL"
-          } > "$MSG_FILE"
-          RESP="$(curl -sS -m 60 --retry 2 --retry-delay 5 -X POST \
-            "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
-            -d "chat_id=${TG_CHAT}" \
-            -d "parse_mode=HTML" \
-            --data-urlencode "text@-" < "$MSG_FILE")"
-          rm -f "$MSG_FILE"
-          echo "telegram api response: $RESP"
-          echo "$RESP" | python3 -c "import sys,json; d=json.loads(sys.stdin.read()); assert d.get('ok'), d; print('telegram delivered ok')"
-
+        run: python3 scripts/notify_telegram.py
   notify-telegram-test:
     # 手动测试通知：不依赖编译，消息明确标注【测试】，绝不冒充正式发版
     name: Send Telegram Test Notification
