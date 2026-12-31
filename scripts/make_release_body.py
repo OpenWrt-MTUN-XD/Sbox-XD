@@ -31,7 +31,7 @@ def api_get(path, token):
 def extract_items(commits):
     items = []
     seen = set()
-    skip_types = ("docs", "chore", "ci", "test", "build", "style")
+    skip_types = ("docs", "ci", "test", "build", "style")
     for c in commits:
         msg = (c.get("commit", {}).get("message") or "").strip()
         if not msg or msg.startswith("Merge "):
@@ -42,12 +42,15 @@ def extract_items(commits):
         m = re.match(r"^([a-zA-Z]+)(?:\([^)]*\))?!?:\s*(.+)$", first)
         if m:
             ctype = m.group(1).lower()
-            if ctype in skip_types:
-                continue
             text = m.group(2).strip()
         else:
             text = first
         text = text.replace("**", "").replace("`", "").rstrip("。.").strip()
+        if ctype in skip_types:
+            continue
+        # chore 中涉及内核/核心升级的属于用户可感知更新，不能过滤掉
+        if ctype == "chore" and not re.search(r"(内核|核心|sing-box)", text, re.I):
+            continue
         if not text or text in seen:
             continue
         seen.add(text)
